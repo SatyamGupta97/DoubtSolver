@@ -114,12 +114,13 @@ cd backend
 export APP_PASSWORD=<gmail-app-password>
 export RAZORPAY_SECRET=<razorpay-key-secret>
 export GEMINI_KEY=<optional-gemini-api-key>
-export DATABASE_PASSWORD=<db-password>   # prod profile only
+export DATABASE_PASSWORD=<db-password>
+export DATABASE_URL=jdbc:mysql://<host>:<port>/<database>   # prod profile only
 
 ./mvnw spring-boot:run
 ```
 
-The API runs on **http://localhost:5000**. The `dev` profile is active by default and connects to `localhost:3306/doubtsolver`; update [application-dev.properties](backend/src/main/resources/application-dev.properties) with your local MySQL credentials. Switch to production with `SPRING_PROFILES_ACTIVE=prod`.
+The API runs on **http://localhost:5000**. The `dev` profile is active by default and connects to `localhost:3306/doubtsolver` as `root`; set `DATABASE_USERNAME` to use another user. Switch to production with `SPRING_PROFILES_ACTIVE=prod`.
 
 ### 4. Run the frontend
 
@@ -138,7 +139,7 @@ cd backend
 docker build -t doubt-solver-backend .
 docker run -p 5000:5000 \
   -e SPRING_PROFILES_ACTIVE=prod \
-  -e DATABASE_PASSWORD=... -e APP_PASSWORD=... -e RAZORPAY_SECRET=... \
+  -e DATABASE_URL=... -e DATABASE_PASSWORD=... -e APP_PASSWORD=... -e RAZORPAY_SECRET=... \
   doubt-solver-backend
 ```
 
@@ -148,7 +149,7 @@ docker run -p 5000:5000 \
 
 | Property | Env var | Purpose |
 | --- | --- | --- |
-| `spring.datasource.*` | `DATABASE_PASSWORD` (prod) | MySQL connection |
+| `spring.datasource.*` | `DATABASE_PASSWORD`, `DATABASE_USERNAME` (default `root`), `DATABASE_URL` (prod) | MySQL connection |
 | `spring.mail.username` / `spring.mail.password` | `APP_PASSWORD` | Gmail SMTP sender for OTP codes |
 | `razorpay.key` | — | Razorpay key ID (backend) |
 | `razorpay.secret` | `RAZORPAY_SECRET` | Razorpay key secret |
